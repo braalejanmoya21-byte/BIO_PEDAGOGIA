@@ -145,9 +145,9 @@
           <input type="text" id="f-colegio" placeholder="Ej. Colegio San José">
         </div>
         <div class="field-group full" id="fg-nombre">
-          <label>Nombre completo Docente</label>
-          <input type="text" id="f-nombre" placeholder="Tu nombre y apellido">
-        </div>
+          <label>Edad del Docente</label>
+          <input type="text" id="f-nombre" placeholder="Tu Edad">
+        </div> 
         <div class="field-group" id="fg-edad">
           <label>Edad</label>
           <input type="number" id="f-edad" placeholder="Ej. 17" min="1" max="99">
@@ -157,8 +157,26 @@
           <input type="date" id="f-fecha">
         </div>
         <div class="field-group full" id="fg-formador">
-          <label>Facitador</label>
-          <input type="text" id="f-formador" placeholder="Nombre del formador">
+          <label>Facilitador</label>
+          <select id="f-formador">
+            <option value="">— Selecciona un facilitador —</option>
+            <option value="ALEXIS VELÁSQUEZ OSPINA (F01)">ALEXIS VELÁSQUEZ OSPINA — F01</option>
+            <option value="ALEJANDRA RODRIGUEZ (F02)">ALEJANDRA RODRIGUEZ — F02</option>
+            <option value="ANDREA CAROLINA ZORRO (F04)">ANDREA CAROLINA ZORRO — F04</option>
+            <option value="ANGIE TATIANA LOPEZ MARTIN (F05)">ANGIE TATIANA LOPEZ MARTIN — F05</option>
+            <option value="CESAR FRANKLIN ALVAREZ CARVAJAL (F06)">CESAR FRANKLIN ALVAREZ CARVAJAL — F06</option>
+            <option value="JHOSTON DAVID ZAMORA GÓMEZ (F09)">JHOSTON DAVID ZAMORA GÓMEZ — F09</option>
+            <option value="LEOPOLDO NICOLAY TORRES MENDEZ (F11)">LEOPOLDO NICOLAY TORRES MENDEZ — F11</option>
+            <option value="LUIS AVELLA RAMIREZ (F12)">LUIS AVELLA RAMIREZ — F12</option>
+            <option value="LUIS HARRY LÓPEZ BENAVIDES (F13)">LUIS HARRY LÓPEZ BENAVIDES — F13</option>
+            <option value="LUZ ANDREA SANTOYO LÓPEZ (F14)">LUZ ANDREA SANTOYO LÓPEZ — F14</option>
+            <option value="MARIA GLADYS BELTRAN (F15)">MARIA GLADYS BELTRAN — F15</option>
+            <option value="MARTHA PINZON SCHNEIDER (F16)">MARTHA PINZON SCHNEIDER — F16</option>
+            <option value="MELISA CORAL VELÁSQUEZ (F17)">MELISA CORAL VELÁSQUEZ — F17</option>
+            <option value="NATALIA ANDREA CASTIBLANCO BAUTISTA (F19)">NATALIA ANDREA CASTIBLANCO BAUTISTA — F19</option>
+            <option value="YEFRI DARIO CHACÓN GUTIERREZ (F20)">YEFRI DARIO CHACÓN GUTIERREZ — F20</option>
+            <option value="YINNETH ALEJANDRA GORDILLO ACOSTA (F21)">YINNETH ALEJANDRA GORDILLO ACOSTA — F21</option>
+          </select>
         </div>
         <div class="field-group" id="fg-municipio">
           <label>Municipio</label>
@@ -248,6 +266,17 @@ const questions = [
   {a:"Habitualmente soy firme en perseguir mis objetivos.",b:"Habitualmente busco la ayuda del otro para encontrar y elaborar soluciones."},
   {a:"Propongo un campo intermedio.",b:"Siento que no siempre vale la pena preocuparse por las diferencias."},
   {a:"Trato de no herir los sentimientos de los otros.",b:"Siempre comparto el problema con otra persona de modo que podemos encontrar una solución."},
+  {
+    type: "scale5x5",
+    label: "En una escala de 1 a 5, evalúa el manejo de conflictos en la relación entre:",
+    items: [
+      "Familias y estudiantes",
+      "Docentes y estudiantes",
+      "Docentes",
+      "Directivos",
+      "Directivos y docentes"
+    ]
+  }
 ];
 
 const scoreMap = {
@@ -269,18 +298,39 @@ const modeEmoji ={COMPETIR:'⚔️',COOPERAR:'🤝',ACORDAR:'⚖️',EVADIR:'�
 const qContainer=document.getElementById('questionsContainer');
 questions.forEach((q,i)=>{
   const n=i+1;
-  qContainer.innerHTML+=`
-  <div class="question-card" id="qcard-${n}">
-    <div class="q-number">Situación ${n}</div>
-    <label class="option-row" id="opt-${n}-A">
-      <input type="radio" name="q${n}" value="A" onchange="selectAnswer(${n},'A')">
-      <span class="option-badge">A</span><span class="option-text">${q.a}</span>
-    </label>
-    <label class="option-row" id="opt-${n}-B">
-      <input type="radio" name="q${n}" value="B" onchange="selectAnswer(${n},'B')">
-      <span class="option-badge">B</span><span class="option-text">${q.b}</span>
-    </label>
-  </div>`;
+  if(q.type==='scale5x5'){
+    let rows=q.items.map((item,idx)=>`
+      <div style="margin-bottom:.55rem;">
+        <div style="font-size:.88rem;margin-bottom:.35rem;color:var(--ink);">${idx+1}. ${item}</div>
+        <div style="display:flex;gap:.5rem;" id="scale-group-${idx}">
+          ${[1,2,3,4,5].map(v=>`
+            <label style="flex:1;text-align:center;cursor:pointer;">
+              <input type="radio" name="q31_${idx}" value="${v}" style="display:none"
+                onchange="selectScale(${idx},${v})">
+              <span id="scalebtn-${idx}-${v}" style="display:block;padding:.4rem 0;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-weight:600;color:var(--muted);transition:all .15s;">${v}</span>
+            </label>`).join('')}
+        </div>
+      </div>`).join('');
+    qContainer.innerHTML+=`
+    <div class="question-card" id="qcard-${n}">
+      <div class="q-number">Pregunta ${n}</div>
+      <div style="font-size:.9rem;font-weight:600;margin-bottom:1rem;color:var(--ink);">${q.label}</div>
+      ${rows}
+    </div>`;
+  } else {
+    qContainer.innerHTML+=`
+    <div class="question-card" id="qcard-${n}">
+      <div class="q-number">Situación ${n}</div>
+      <label class="option-row" id="opt-${n}-A">
+        <input type="radio" name="q${n}" value="A" onchange="selectAnswer(${n},'A')">
+        <span class="option-badge">A</span><span class="option-text">${q.a}</span>
+      </label>
+      <label class="option-row" id="opt-${n}-B">
+        <input type="radio" name="q${n}" value="B" onchange="selectAnswer(${n},'B')">
+        <span class="option-badge">B</span><span class="option-text">${q.b}</span>
+      </label>
+    </div>`;
+  }
 });
 
 const answers={};
@@ -290,8 +340,26 @@ function selectAnswer(n,l){
   document.getElementById(`qcard-${n}`).classList.add('answered');
   document.getElementById(`qcard-${n}`).classList.remove('unanswered-error');
   const c=Object.keys(answers).length;
-  document.getElementById('progressFill').style.width=(c/30*100)+'%';
-  document.getElementById('progressText').textContent=`${c} de 30 respondidas`;
+  document.getElementById('progressFill').style.width=(c/31*100)+'%';
+  document.getElementById('progressText').textContent=`${c} de 31 respondidas`;
+}
+
+const scaleAnswers={};
+function selectScale(idx,val){
+  scaleAnswers[idx]=val;
+  [1,2,3,4,5].forEach(v=>{
+    const btn=document.getElementById(`scalebtn-${idx}-${v}`);
+    if(v===val){btn.style.background='var(--gold)';btn.style.borderColor='var(--gold)';btn.style.color='#fff';}
+    else{btn.style.background='';btn.style.borderColor='var(--border)';btn.style.color='var(--muted)';}
+  });
+  if(Object.keys(scaleAnswers).length===5){
+    answers[31]='SCALE';
+    document.getElementById('qcard-31').classList.add('answered');
+    document.getElementById('qcard-31').classList.remove('unanswered-error');
+    const c=Object.keys(answers).length;
+    document.getElementById('progressFill').style.width=(c/31*100)+'%';
+    document.getElementById('progressText').textContent=`${c} de 31 respondidas`;
+  }
 }
 
 const requiredFields=['colegio','nombre','edad','fecha','formador','municipio','grupo'];
@@ -347,6 +415,11 @@ async function sendToSheets(p, scores) {
     formador: p.formador, municipio: p.municipio, grupo: p.grupo,
     competir: scores.COMPETIR, cooperar: scores.COOPERAR, acordar: scores.ACORDAR,
     evadir: scores.EVADIR, ceder: scores.CEDER, dominante: sorted[0][0],
+    eval_familias_estudiantes: scaleAnswers[0]||'',
+    eval_docentes_estudiantes: scaleAnswers[1]||'',
+    eval_docentes: scaleAnswers[2]||'',
+    eval_directivos: scaleAnswers[3]||'',
+    eval_directivos_docentes: scaleAnswers[4]||'',
   };
 
   try {
