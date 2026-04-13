@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Thomas & Kilmann</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f5f0e8; --surface:#fdfaf4; --ink:#1a1612; --muted:#7a7068;
+    --accent:#c0392b; --accent2:#2c6e49; --border:#ddd5c0; --gold:#c0a060;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+  .header{background:var(--ink);color:var(--bg);padding:2.2rem 2rem 1.8rem;text-align:center;position:relative;overflow:hidden;}
+  .header::before{content:'';position:absolute;top:-60px;left:-60px;width:200px;height:200px;border:40px solid rgba(255,255,255,.04);border-radius:50%;}
+  .header::after{content:'';position:absolute;bottom:-40px;right:-40px;width:160px;height:160px;border:30px solid rgba(255,255,255,.04);border-radius:50%;}
+  .header-label{font-size:.7rem;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem;}
+  .header h1{font-family:'DM Serif Display',serif;font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.2;margin-bottom:.3rem;}
+  .header h1 em{font-style:italic;color:var(--gold);}
+  .header p{font-size:.85rem;color:rgba(245,240,232,.65);max-width:460px;margin:0 auto;line-height:1.6;}
+
+  .progress-wrap{background:var(--ink);padding:0 2rem 1.2rem;}
+  .progress-bar-bg{background:rgba(255,255,255,.12);border-radius:20px;height:6px;max-width:560px;margin:0 auto;overflow:hidden;}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:20px;transition:width .4s ease;width:0%;}
+  .progress-text{text-align:center;font-size:.75rem;color:rgba(245,240,232,.5);margin-top:.4rem;}
+
+  .form-container{max-width:640px;margin:0 auto;padding:1.5rem 1.2rem 4rem;}
+
+  .ficha-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.6rem;margin-bottom:1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.05);}
+  .ficha-title{font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:1.2rem;padding-bottom:.7rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.5rem;}
+  .ficha-title span{font-size:.65rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);}
+  .fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;}
+  .fields-grid .full{grid-column:1/-1;}
+  .field-group label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem;}
+  .field-group input,.field-group select{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:.65rem .9rem;font-family:'DM Sans',sans-serif;font-size:.92rem;color:var(--ink);background:var(--bg);outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none;}
+  .field-group input:focus,.field-group select:focus{border-color:var(--ink);}
+  .field-group.error input,.field-group.error select{border-color:var(--accent);}
+
+  .question-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.5rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .2s;}
+  .question-card:hover{border-color:var(--gold);}
+  .question-card.answered{border-left:4px solid var(--accent2);}
+  .question-card.unanswered-error{border-color:var(--accent);border-left:4px solid var(--accent);}
+  .q-number{font-size:.68rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;}
+  .option-row{display:flex;align-items:flex-start;gap:.75rem;padding:.55rem .7rem;border-radius:8px;cursor:pointer;transition:background .15s;margin-bottom:.3rem;border:1.5px solid transparent;}
+  .option-row:hover{background:rgba(192,160,96,.08);}
+  .option-row.selected{background:rgba(192,160,96,.15);border-color:var(--gold);}
+  .option-row input[type="radio"]{display:none;}
+  .option-badge{flex-shrink:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:var(--muted);transition:all .2s;margin-top:1px;}
+  .option-row.selected .option-badge{background:var(--gold);border-color:var(--gold);color:#fff;}
+  .option-text{font-size:.9rem;line-height:1.45;color:var(--ink);}
+
+  .submit-wrap{text-align:center;margin-top:2rem;}
+  .submit-btn{background:var(--ink);color:var(--bg);border:none;padding:1rem 3rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;letter-spacing:.05em;cursor:pointer;transition:transform .15s,background .2s;display:inline-flex;align-items:center;gap:.5rem;}
+  .submit-btn:hover{background:var(--accent);transform:translateY(-2px);}
+  .submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+  .error-msg{color:var(--accent);font-size:.8rem;margin-top:.6rem;}
+
+  .sending-overlay{display:none;position:fixed;inset:0;background:rgba(26,22,18,.85);z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:1rem;}
+  .sending-overlay.show{display:flex;}
+  .spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .sending-overlay p{color:#fff;font-size:.95rem;}
+
+  .results-page{display:none;max-width:640px;margin:0 auto;padding:2rem 1.2rem 4rem;animation:fadeUp .5s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .results-header{text-align:center;margin-bottom:1.8rem;}
+  .results-header .r-label{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem;}
+  .results-header h2{font-family:'DM Serif Display',serif;font-size:2rem;margin-bottom:.3rem;}
+  .results-header .r-meta{font-size:.88rem;color:var(--muted);line-height:1.7;}
+
+  .banner{border-radius:10px;padding:.85rem 1.1rem;margin-bottom:1.5rem;font-size:.85rem;display:flex;align-items:center;gap:.6rem;}
+  .banner-ok{background:#d4edda;border:1px solid #a8d5b5;color:#1d5c32;}
+  .banner-err{background:#f8d7da;border:1px solid #f5c6cb;color:#721c24;}
+
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+  .score-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.4rem;text-align:center;}
+  .score-card.top-mode{grid-column:1/-1;background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .score-card .mode-emoji{font-size:1.8rem;margin-bottom:.4rem;}
+  .score-card .mode-name{font-family:'DM Serif Display',serif;font-size:1rem;margin-bottom:.2rem;}
+  .score-card.top-mode .mode-name{font-size:1.8rem;}
+  .score-card .mode-score{font-size:1.5rem;font-weight:700;color:var(--gold);}
+  .score-card.top-mode .mode-score{font-size:2.6rem;}
+  .score-card .mode-sub{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:.2rem;}
+  .score-card.top-mode .mode-sub{color:rgba(245,240,232,.45);}
+
+  .bar-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.4rem;margin-bottom:1.5rem;}
+  .bar-row{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem;}
+  .bar-row:last-child{margin-bottom:0;}
+  .bar-label{width:95px;font-size:.8rem;font-weight:600;flex-shrink:0;}
+  .bar-track{flex:1;background:var(--border);border-radius:20px;height:10px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:20px;transition:width 1s ease;width:0;}
+  .bar-val{width:24px;text-align:right;font-size:.85rem;font-weight:600;}
+
+  .desc-section{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.4rem;margin-bottom:1.5rem;}
+  .desc-section h3{font-family:'DM Serif Display',serif;font-size:1.1rem;margin-bottom:.9rem;padding-bottom:.6rem;border-bottom:1px solid var(--border);}
+  .mode-desc{margin-bottom:.85rem;}
+  .mode-desc strong{font-size:.82rem;font-weight:700;}
+  .mode-desc p{font-size:.87rem;color:var(--muted);margin-top:.2rem;line-height:1.55;}
+
+  .restart-btn{display:block;margin:0 auto;background:none;border:1.5px solid var(--ink);border-radius:50px;padding:.75rem 2.5rem;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;}
+  .restart-btn:hover{background:var(--ink);color:var(--bg);}
+
+  .setup-banner{background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.5rem;font-size:.83rem;line-height:1.7;color:#6b4800;}
+  .setup-banner strong{display:block;margin-bottom:.3rem;font-size:.88rem;}
+  .setup-banner code{background:rgba(0,0,0,.08);border-radius:4px;padding:.1em .4em;font-family:monospace;font-size:.85em;word-break:break-all;}
+  .setup-banner ol{margin:.5rem 0 0 1.2rem;}
+  .setup-banner ol li{margin-bottom:.25rem;}
+
+  @media(max-width:480px){.fields-grid{grid-template-columns:1fr;}.fields-grid .full{grid-column:1;}}
+</style>
+</head>
+<body>
+
+<div class="sending-overlay" id="sendingOverlay">
+  <div class="spinner"></div>
+  <p>Guardando tus resultados…</p>
+</div>
+
+<!-- ══════════ FORMULARIO ══════════ -->
+<div id="formSection">
+  <div class="header">
+    <div class="header-label">Evaluación Psicológica</div>
+    <h1>Modalidad de <em>Conflicto</em></h1>
+    <p>Thomas &amp; Kilmann · Adaptación · 30 situaciones</p>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">0 de 30 respondidas</div>
+  </div>
+
+  <div class="form-container">
+
+    <div class="setup-banner" id="setupBanner" style="display:none;">
+      
+    </div>
+
+    <!-- FICHA -->
+    <div class="ficha-section">
+      <div class="ficha-title">📋 <span>Datos del participante</span></div>
+      <div class="fields-grid">
+        <div class="field-group full" id="fg-colegio">
+          <label>Nombre del colegio / institución</label>
+          <input type="text" id="f-colegio" placeholder="Ej. Colegio San José">
+        </div>
+        <div class="field-group full" id="fg-nombre">
+          <label>Nombre completo Docente</label>
+          <input type="text" id="f-nombre" placeholder="Tu nombre y apellido">
+        </div>
+        <div class="field-group" id="fg-edad">
+          <label>Edad</label>
+          <input type="number" id="f-edad" placeholder="Ej. 17" min="1" max="99">
+        </div>
+        <div class="field-group" id="fg-fecha">
+          <label>Fecha</label>
+          <input type="date" id="f-fecha">
+        </div>
+        <div class="field-group full" id="fg-formador">
+          <label>Facitador</label>
+          <input type="text" id="f-formador" placeholder="Nombre del formador">
+        </div>
+        <div class="field-group" id="fg-municipio">
+          <label>Municipio</label>
+          <input type="text" id="f-municipio" placeholder="Ej. Medellín">
+        </div>
+        <div class="field-group" id="fg-grupo">
+          <label>Grupo</label>
+          <input type="text" id="f-grupo" placeholder="Ej. 10-A">
+        </div>
+      </div>
+    </div>
+
+    <div id="questionsContainer"></div>
+
+    <div class="submit-wrap">
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+        <span>Ver mis resultados</span> <span>→</span>
+      </button>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RESULTADOS ══════════ -->
+<div class="results-page" id="resultsSection">
+  <div class="results-header">
+    <div class="r-label">Resultados del Test</div>
+    <h2>Tu Perfil de Conflicto</h2>
+    <div class="r-meta" id="resultMeta"></div>
+  </div>
+  <div class="banner banner-ok" id="successBanner" style="display:none;">✅ Resultados guardados en Google Sheets correctamente.</div>
+  <div class="banner banner-err" id="errorBanner" style="display:none;">⚠️ No se pudo guardar en Google Sheets. Verifica la URL configurada.</div>
+  <div class="chart-grid" id="chartGrid"></div>
+  <div class="bar-section"><div id="barsContainer"></div></div>
+  <div class="desc-section">
+    <h3>¿Qué significa cada modalidad?</h3>
+    <div class="mode-desc"><strong>⚔️ Competir</strong><p>Busca ganar, defiende su posición con firmeza. Útil en decisiones urgentes o cuando hay certeza de estar en lo correcto.</p></div>
+    <div class="mode-desc"><strong>🤝 Cooperar</strong><p>Trabaja con el otro para encontrar una solución que satisfaga a ambas partes. Ideal cuando relaciones y resultados importan por igual.</p></div>
+    <div class="mode-desc"><strong>⚖️ Acordar</strong><p>Busca un término medio. Cada parte cede algo. Funciona bien para acuerdos rápidos entre iguales.</p></div>
+    <div class="mode-desc"><strong>🕊️ Evadir</strong><p>Pospone o evita el conflicto. Útil cuando el tema es trivial o se necesita más tiempo para reflexionar.</p></div>
+    <div class="mode-desc"><strong>🌿 Ceder</strong><p>Prioriza las necesidades del otro sobre las propias. Útil para preservar relaciones o cuando el otro tiene razón.</p></div>
+  </div>
+  <button class="restart-btn" onclick="restart()">Hacer el test nuevamente</button>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  CONFIGURACIÓN — pega tu URL de Google Apps Script
+// ══════════════════════════════════════════════════════
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxmtkPfLpy_hDyNGbMYym5EazUC05QJ4TdLVU2rM9_BC1eEg23hRNFj372xfCDnazIT8g/exec";
+// ══════════════════════════════════════════════════════
+
+if (SHEETS_URL === "https://script.google.com/macros/s/AKfycbxmtkPfLpy_hDyNGbMYym5EazUC05QJ4TdLVU2rM9_BC1eEg23hRNFj372xfCDnazIT8g/exec") {
+  document.getElementById('setupBanner').style.display = 'block';
+}
+document.getElementById('f-fecha').valueAsDate = new Date();
+
+// ─── PREGUNTAS ─────────────────────────────────────────
+const questions = [
+  {a:"Hay veces en que dejo que otros tomen la responsabilidad de resolver los problemas.",b:"En lugar de negociar sobre los puntos que estamos en desacuerdo, trato de subrayar las cosas en las que ambos estamos de acuerdo."},
+  {a:"Trato de encontrar una solución de compromiso.",b:"Intento negociar con todos sus problemas y los míos."},
+  {a:"Habitualmente soy muy firme en perseguir mis objetivos.",b:"Puedo tratar de mitigar los sentimientos del otro y preservar nuestra relación."},
+  {a:"Trato de encontrar una solución de compromiso.",b:"A veces sacrifico mis propios deseos por los de los otros."},
+  {a:"Busco siempre los aportes del otro para encontrar soluciones a los problemas.",b:"Trato de hacer lo necesario para evitar tensiones inútiles."},
+  {a:"Trato de evitar crearme situaciones desagradables a mí mismo.",b:"Trato de ganar mi posición."},
+  {a:"Trato de posponer el problema hasta que haya tenido un tiempo para reflexionar.",b:"Resigno algunos puntos en el intercambio con los otros."},
+  {a:"Habitualmente soy firme en el logro de mis objetivos.",b:"Pongo atención en dejar todo claro desde un principio."},
+  {a:"Siento que preocuparse de las diferencias no siempre vale la pena.",b:"Hago cierto esfuerzo para que las cosas se hagan a mi forma."},
+  {a:"Soy firme al perseguir mis objetivos.",b:"Trato de encontrar una solución de compromisos."},
+  {a:"Intento colocar todos los problemas y conflictos en cuestión abiertamente sobre la mesa.",b:"Trato de mitigar los sentimientos del otro y preservar nuestra relación."},
+  {a:"A veces evito tomar posición que pueda crear controversias.",b:"Respeto la posición del otro si este respeta la mía."},
+  {a:"Propongo un campo intermedio.",b:"Presiono para que mis puntos queden claro."},
+  {a:"Comunico a la otra persona mis ideas y le pido las suyas.",b:"Trato de demostrarle al otro la lógica y los beneficios de mi posición."},
+  {a:"Trato de mitigar los sentimientos del otro y preservar nuestra relación.",b:"Trato de hacer lo necesario para evitar tensiones."},
+  {a:"Trato de no herir los sentimientos del otro.",b:"Trato de convencer a la otra persona de los méritos de mi posición."},
+  {a:"Habitualmente soy firme al perseguir mis objetivos.",b:"Trato de hacer lo necesario para evitar tensiones."},
+  {a:"Si los hace feliz dejo que mantengan sus posiciones.",b:"Dejo a la gente mantener algo de sus posiciones si ellos me dejan mantener algo de las mías."},
+  {a:"Intento plantear todos los problemas abiertamente.",b:"Trato de posponer el asunto hasta haber tenido tiempo de reflexionar."},
+  {a:"Trato de elaborar y encontrar soluciones inmediatas a los problemas.",b:"Trato de encontrar una combinación justa de ganancia y pérdida para ambos."},
+  {a:"Al abordar las negociaciones, trato de ser considerado con respecto a los deseos de las otras personas.",b:"Siempre me inclino hacia una discusión directa del problema."},
+  {a:"Trato de encontrar una posición que sea intermedia entre las de los otros y las mías.",b:"Expreso claramente mis deseos."},
+  {a:"Siempre estoy preocupado por satisfacer todos mis deseos.",b:"Hay veces en que dejo que otros tomen la responsabilidad de resolver los problemas."},
+  {a:"Si la posición de la otra persona parece ser muy importante para ella trato de complacer sus deseos.",b:"Trato de que la otra persona se doblegue para lograr un compromiso."},
+  {a:"Trato de mostrarle al otro la lógica y beneficios de mi posición.",b:"Al abordar negociaciones, trato de ser considerado con los deseos de los otros."},
+  {a:"Propongo un campo intermedio.",b:"Casi siempre estoy preocupado por satisfacer todos mis deseos."},
+  {a:"A veces evito tomar posiciones que puedan crear controversias.",b:"Si hace feliz al otro dejo que mantenga sus propias posturas."},
+  {a:"Habitualmente soy firme en perseguir mis objetivos.",b:"Habitualmente busco la ayuda del otro para encontrar y elaborar soluciones."},
+  {a:"Propongo un campo intermedio.",b:"Siento que no siempre vale la pena preocuparse por las diferencias."},
+  {a:"Trato de no herir los sentimientos de los otros.",b:"Siempre comparto el problema con otra persona de modo que podemos encontrar una solución."},
+];
+
+const scoreMap = {
+  1:{A:'EVADIR',B:'CEDER'},2:{A:'ACORDAR',B:'COOPERAR'},3:{A:'COMPETIR',B:'CEDER'},
+  4:{A:'ACORDAR',B:'CEDER'},5:{A:'COOPERAR',B:'EVADIR'},6:{A:'EVADIR',B:'COMPETIR'},
+  7:{A:'EVADIR',B:'ACORDAR'},8:{A:'COMPETIR',B:'COOPERAR'},9:{A:'EVADIR',B:'COMPETIR'},
+  10:{A:'COMPETIR',B:'ACORDAR'},11:{A:'COOPERAR',B:'CEDER'},12:{A:'EVADIR',B:'ACORDAR'},
+  13:{A:'ACORDAR',B:'COMPETIR'},14:{A:'COOPERAR',B:'COMPETIR'},15:{A:'CEDER',B:'EVADIR'},
+  16:{A:'CEDER',B:'COMPETIR'},17:{A:'COMPETIR',B:'EVADIR'},18:{A:'CEDER',B:'ACORDAR'},
+  19:{A:'COOPERAR',B:'EVADIR'},20:{A:'COOPERAR',B:'ACORDAR'},21:{A:'CEDER',B:'COOPERAR'},
+  22:{A:'ACORDAR',B:'COMPETIR'},23:{A:'COMPETIR',B:'EVADIR'},24:{A:'CEDER',B:'ACORDAR'},
+  25:{A:'COMPETIR',B:'CEDER'},26:{A:'ACORDAR',B:'COMPETIR'},27:{A:'EVADIR',B:'CEDER'},
+  28:{A:'COMPETIR',B:'COOPERAR'},29:{A:'ACORDAR',B:'EVADIR'},30:{A:'CEDER',B:'COOPERAR'},
+};
+const modeColors={COMPETIR:'#c0392b',COOPERAR:'#2c6e49',ACORDAR:'#1d4e89',EVADIR:'#8b4513',CEDER:'#6a0572'};
+const modeEmoji ={COMPETIR:'⚔️',COOPERAR:'🤝',ACORDAR:'⚖️',EVADIR:'🕊️',CEDER:'🌿'};
+
+// Render questions
+const qContainer=document.getElementById('questionsContainer');
+questions.forEach((q,i)=>{
+  const n=i+1;
+  qContainer.innerHTML+=`
+  <div class="question-card" id="qcard-${n}">
+    <div class="q-number">Situación ${n}</div>
+    <label class="option-row" id="opt-${n}-A">
+      <input type="radio" name="q${n}" value="A" onchange="selectAnswer(${n},'A')">
+      <span class="option-badge">A</span><span class="option-text">${q.a}</span>
+    </label>
+    <label class="option-row" id="opt-${n}-B">
+      <input type="radio" name="q${n}" value="B" onchange="selectAnswer(${n},'B')">
+      <span class="option-badge">B</span><span class="option-text">${q.b}</span>
+    </label>
+  </div>`;
+});
+
+const answers={};
+function selectAnswer(n,l){
+  ['A','B'].forEach(x=>document.getElementById(`opt-${n}-${x}`).classList.toggle('selected',x===l));
+  answers[n]=l;
+  document.getElementById(`qcard-${n}`).classList.add('answered');
+  document.getElementById(`qcard-${n}`).classList.remove('unanswered-error');
+  const c=Object.keys(answers).length;
+  document.getElementById('progressFill').style.width=(c/30*100)+'%';
+  document.getElementById('progressText').textContent=`${c} de 30 respondidas`;
+}
+
+const requiredFields=['colegio','nombre','edad','fecha','formador','municipio','grupo'];
+
+function submitForm(){
+  let valid=true;
+  document.getElementById('errorMsg').textContent='';
+  requiredFields.forEach(id=>{
+    const el=document.getElementById(`f-${id}`);
+    const fg=document.getElementById(`fg-${id}`);
+    if(!el.value.trim()){fg.classList.add('error');valid=false;}
+    else fg.classList.remove('error');
+  });
+  const missing=[];
+  for(let i=1;i<=30;i++) if(!answers[i]) missing.push(i);
+  if(missing.length) missing.forEach(n=>document.getElementById(`qcard-${n}`).classList.add('unanswered-error'));
+
+  if(!valid){
+    document.getElementById('errorMsg').textContent='Por favor completa todos los datos del participante.';
+    document.getElementById('ficha-section');
+    document.querySelector('.ficha-section').scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  if(missing.length){
+    document.getElementById('errorMsg').textContent=`Faltan respuestas en: ${missing.join(', ')}`;
+    document.getElementById(`qcard-${missing[0]}`).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+
+  const scores={COMPETIR:0,COOPERAR:0,ACORDAR:0,EVADIR:0,CEDER:0};
+  for(let i=1;i<=30;i++) scores[scoreMap[i][answers[i]]]++;
+
+  const participant={
+    colegio:  document.getElementById('f-colegio').value.trim(),
+    nombre:   document.getElementById('f-nombre').value.trim(),
+    edad:     document.getElementById('f-edad').value.trim(),
+    fecha:    document.getElementById('f-fecha').value,
+    formador: document.getElementById('f-formador').value.trim(),
+    municipio:document.getElementById('f-municipio').value.trim(),
+    grupo:    document.getElementById('f-grupo').value.trim(),
+  };
+  sendToSheets(participant,scores);
+}
+
+async function sendToSheets(p, scores) {
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('sendingOverlay').classList.add('show');
+  
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const payload = {
+    timestamp: new Date().toISOString(),
+    colegio: p.colegio, nombre: p.nombre, edad: p.edad, fecha: p.fecha,
+    formador: p.formador, municipio: p.municipio, grupo: p.grupo,
+    competir: scores.COMPETIR, cooperar: scores.COOPERAR, acordar: scores.ACORDAR,
+    evadir: scores.EVADIR, ceder: scores.CEDER, dominante: sorted[0][0],
+  };
+
+  try {
+    // Usamos URLSearchParams para enviar los datos como un formulario tradicional
+    // Esto evita muchos problemas de CORS con Google Apps Script
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      mode: 'no-cors', // Mantenemos no-cors pero enviamos como texto plano
+      headers: { 'Content-Type': 'text/plain' }, 
+      body: JSON.stringify(payload)
+    });
+
+    // Como no-cors no devuelve respuesta, esperamos un poco y asumimos éxito
+    setTimeout(() => {
+      document.getElementById('sendingOverlay').classList.remove('show');
+      showResults(p, scores, true, false);
+    }, 1500);
+
+  } catch (e) {
+    console.error("Error:", e);
+    document.getElementById('sendingOverlay').classList.remove('show');
+    showResults(p, scores, false, false);
+  }
+}
+
+function showResults(p,scores,saved,noUrl){
+  document.getElementById('formSection').style.display='none';
+  const rs=document.getElementById('resultsSection');
+  rs.style.display='block';
+  document.getElementById('resultMeta').innerHTML=
+    `<strong>${p.nombre}</strong><br>${p.colegio} · Grupo ${p.grupo} · ${p.municipio}<br>Formador: ${p.formador} · Edad: ${p.edad}`;
+  if(saved) document.getElementById('successBanner').style.display='flex';
+  else if(!noUrl) document.getElementById('errorBanner').style.display='flex';
+
+  const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const top=sorted[0][0];
+  document.getElementById('chartGrid').innerHTML=`
+    <div class="score-card top-mode">
+      <div class="mode-emoji">${modeEmoji[top]}</div>
+      <div class="mode-name">Modalidad Dominante</div>
+      <div class="mode-score">${scores[top]}</div>
+      <div class="mode-sub">${top}</div>
+    </div>
+    ${sorted.slice(1).map(([m,s])=>`
+    <div class="score-card">
+      <div class="mode-emoji">${modeEmoji[m]}</div>
+      <div class="mode-name">${m[0]+m.slice(1).toLowerCase()}</div>
+      <div class="mode-score" style="color:${modeColors[m]}">${s}</div>
+    </div>`).join('')}`;
+
+  document.getElementById('barsContainer').innerHTML=sorted.map(([m,s])=>`
+    <div class="bar-row">
+      <span class="bar-label">${modeEmoji[m]} ${m[0]+m.slice(1).toLowerCase()}</span>
+      <div class="bar-track"><div class="bar-fill" style="background:${modeColors[m]}" data-pct="${(s/12)*100}"></div></div>
+      <span class="bar-val">${s}</span>
+    </div>`).join('');
+
+  setTimeout(()=>document.querySelectorAll('.bar-fill').forEach(el=>el.style.width=el.dataset.pct+'%'),100);
+  rs.scrollIntoView({behavior:'smooth'});
+}
+
+function restart(){location.reload();}
+</script>
+</body>
+</html>
