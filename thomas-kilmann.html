@@ -144,13 +144,19 @@
           <label>Nombre del colegio / institución</label>
           <input type="text" id="f-colegio" placeholder="Ej. Colegio San José">
         </div>
-        <div class="field-group full" id="fg-nombre">
-          <label>Edad del Docente</label>
-          <input type="text" id="f-nombre" placeholder="Tu Edad">
-        </div> 
         <div class="field-group" id="fg-edad">
           <label>Edad</label>
-          <input type="number" id="f-edad" placeholder="Ej. 17" min="1" max="99">
+          <select id="f-edad">
+            <option value="">— Selecciona un rango —</option>
+            <option value="0-18">0 a 18 años</option>
+            <option value="19-25">19 a 25 años</option>
+            <option value="26-32">26 a 32 años</option>
+            <option value="33-38">33 a 38 años</option>
+            <option value="39-45">39 a 45 años</option>
+            <option value="46-52">46 a 52 años</option>
+            <option value="53-58">53 a 58 años</option>
+            <option value="59+">59 o más años</option>
+          </select>
         </div>
         <div class="field-group" id="fg-fecha">
           <label>Fecha</label>
@@ -226,10 +232,10 @@
 // ══════════════════════════════════════════════════════
 //  CONFIGURACIÓN — pega tu URL de Google Apps Script
 // ══════════════════════════════════════════════════════
-const SHEETS_URL = "https://script.google.com/macros/s/AKfycbxmtkPfLpy_hDyNGbMYym5EazUC05QJ4TdLVU2rM9_BC1eEg23hRNFj372xfCDnazIT8g/exec";
+const SHEETS_URL = "https://script.google.com/macros/s/AKfycbzqM4d559NTJg_-3vlIkoskWu3sZyRDa7kr4IkyQkZse_uLSNk5eDXM7NBdZuHEGevm/exec";
 // ══════════════════════════════════════════════════════
 
-if (SHEETS_URL === "https://script.google.com/macros/s/AKfycbxmtkPfLpy_hDyNGbMYym5EazUC05QJ4TdLVU2rM9_BC1eEg23hRNFj372xfCDnazIT8g/exec") {
+if (SHEETS_URL === "https://script.google.com/macros/s/AKfycbzqM4d559NTJg_-3vlIkoskWu3sZyRDa7kr4IkyQkZse_uLSNk5eDXM7NBdZuHEGevm/exec") {
   document.getElementById('setupBanner').style.display = 'block';
 }
 document.getElementById('f-fecha').valueAsDate = new Date();
@@ -362,7 +368,7 @@ function selectScale(idx,val){
   }
 }
 
-const requiredFields=['colegio','nombre','edad','fecha','formador','municipio','grupo'];
+const requiredFields=['colegio','edad','fecha','formador','municipio','grupo'];
 
 function submitForm(){
   let valid=true;
@@ -394,7 +400,6 @@ function submitForm(){
 
   const participant={
     colegio:  document.getElementById('f-colegio').value.trim(),
-    nombre:   document.getElementById('f-nombre').value.trim(),
     edad:     document.getElementById('f-edad').value.trim(),
     fecha:    document.getElementById('f-fecha').value,
     formador: document.getElementById('f-formador').value.trim(),
@@ -449,8 +454,8 @@ function showResults(p,scores,saved,noUrl){
   document.getElementById('formSection').style.display='none';
   const rs=document.getElementById('resultsSection');
   rs.style.display='block';
-  document.getElementById('resultMeta').innerHTML=
-    `<strong>${p.nombre}</strong><br>${p.colegio} · Grupo ${p.grupo} · ${p.municipio}<br>Formador: ${p.formador} · Edad: ${p.edad}`;
+   document.getElementById('resultMeta').innerHTML=
+    `${p.colegio} · Grupo ${p.grupo} · ${p.municipio}<br>Formador: ${p.formador} · Edad: ${p.edad}`;
   if(saved) document.getElementById('successBanner').style.display='flex';
   else if(!noUrl) document.getElementById('errorBanner').style.display='flex';
 
