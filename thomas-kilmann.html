@@ -520,7 +520,7 @@ function selectScale(idx,val){
   }
 }
 
-const requiredFields=['colegio','edad','fecha','formador','municipio','grupo'];
+const requiredFields=['colegio','edad','fecha','formador'];
 
 function submitForm(){
   let valid=true;
@@ -555,8 +555,6 @@ function submitForm(){
     edad:     document.getElementById('f-edad').value.trim(),
     fecha:    document.getElementById('f-fecha').value,
     formador: document.getElementById('f-formador').value.trim(),
-    municipio:document.getElementById('f-municipio').value.trim(),
-    grupo:    document.getElementById('f-grupo').value.trim(),
   };
   sendToSheets(participant,scores);
 }
@@ -566,10 +564,11 @@ async function sendToSheets(p, scores) {
   document.getElementById('sendingOverlay').classList.add('show');
   
   const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-  const payload = {
+
+const payload = {
     timestamp: new Date().toISOString(),
-    colegio: p.colegio, nombre: p.nombre, edad: p.edad, fecha: p.fecha,
-    formador: p.formador, municipio: p.municipio, grupo: p.grupo,
+    colegio: p.colegio, edad: p.edad, fecha: p.fecha,
+    formador: p.formador, 
     competir: scores.COMPETIR, cooperar: scores.COOPERAR, acordar: scores.ACORDAR,
     evadir: scores.EVADIR, ceder: scores.CEDER, dominante: sorted[0][0],
     eval_familias_estudiantes: scaleAnswers[0]||'',
@@ -607,7 +606,7 @@ function showResults(p,scores,saved,noUrl){
   const rs=document.getElementById('resultsSection');
   rs.style.display='block';
    document.getElementById('resultMeta').innerHTML=
-    `${p.colegio} · Grupo ${p.grupo} · ${p.municipio}<br>Formador: ${p.formador} · Edad: ${p.edad}`;
+    `${p.colegio} <br>Formador: ${p.formador} · Edad: ${p.edad}`;
   if(saved) document.getElementById('successBanner').style.display='flex';
   else if(!noUrl) document.getElementById('errorBanner').style.display='flex';
 
